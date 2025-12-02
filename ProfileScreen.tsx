@@ -4,12 +4,12 @@ import {
   View,
   Text,
   Pressable,
-  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from './theme/ThemeContext'; // 1. Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 // --- Tipado para la pila de navegación ---
 type RootStackParamList = {
@@ -24,9 +24,8 @@ type ProfileScreenNavigationProp = NativeStackNavigationProp<
 
 const ProfileScreen = () => {
   const navigation = useNavigation<ProfileScreenNavigationProp>();
-  // 2. Usar el hook del tema para obtener los colores
   const { colors } = useTheme();
-  // 3. Crear los estilos dinámicos que dependen de los colores del tema
+  const { t } = useI18n();
   const styles = createStyles(colors);
 
   const handleGoBackToHome = () => {
@@ -41,7 +40,7 @@ const ProfileScreen = () => {
             <Pressable onPress={handleGoBackToHome} style={styles.backButton}>
               <Text style={styles.backIcon}>←</Text>
             </Pressable>
-            <Text style={styles.headerTitle}>Perfil</Text>
+            <Text style={styles.headerTitle}>{t('home.profile_button')}</Text>
             <View style={{ width: 24 }} />
           </View>
 

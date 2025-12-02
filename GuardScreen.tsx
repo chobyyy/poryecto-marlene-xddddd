@@ -13,7 +13,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { TabParamList } from './App';
-import { useTheme } from './theme/ThemeContext'; // Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 export type RootStackParamList = {
   LoginScreen: undefined;
@@ -27,16 +28,17 @@ type GuardScreenNavigationProp = NativeStackNavigationProp<
   'MainTabs'
 >;
 
-const CAMERAS = [
-  { id: 1, name: 'Cámara 1' },
-  { id: 2, name: 'Cámara 2' },
-  { id: 3, name: 'Cámara 3' },
-  { id: 4, name: 'Cámara 4' },
-];
-
 const GuardScreen = () => {
   const navigation = useNavigation<GuardScreenNavigationProp>();
-  const { colors } = useTheme(); // Usar el hook para obtener los colores del tema
+  const { colors } = useTheme();
+  const { t } = useI18n();
+
+  const CAMERAS = [
+    { id: 1, name: `Cámara 1` },
+    { id: 2, name: `Cámara 2` },
+    { id: 3, name: `Cámara 3` },
+    { id: 4, name: `Cámara 4` },
+  ];
 
   const [selectedCameraId, setSelectedCameraId] = useState<number | null>(null);
   const [isViewModalVisible, setViewModalVisible] = useState(false);
@@ -48,7 +50,7 @@ const GuardScreen = () => {
 
   const handleViewCamera = () => {
     if (selectedCameraId === null) {
-      Alert.alert('Acción requerida', 'Selecciona una cámara primero');
+      Alert.alert(t('general.required_action'), t('general.select_camera_first'));
     } else {
       setViewModalVisible(true);
     }
@@ -56,7 +58,7 @@ const GuardScreen = () => {
 
   const handleOptions = () => {
     if (selectedCameraId === null) {
-      Alert.alert('Acción requerida', 'Selecciona una cámara para ver opciones');
+      Alert.alert(t('general.required_action'), t('general.select_camera_options'));
     } else {
       setOptionsModalVisible(true);
     }
@@ -65,7 +67,7 @@ const GuardScreen = () => {
   const handleOptionAction = (action: string) => {
     const selectedCamera = CAMERAS.find(cam => cam.id === selectedCameraId);
     Alert.alert(
-      'Acción seleccionada',
+      t('general.options'),
       `${action} en ${selectedCamera?.name || ''}`
     );
     setOptionsModalVisible(false);
@@ -73,7 +75,6 @@ const GuardScreen = () => {
 
   const selectedCamera = CAMERAS.find(cam => cam.id === selectedCameraId);
 
-  // Estilos que dependen de los colores del tema
   const dynamicStyles = StyleSheet.create({
     safeArea: {
       flex: 1,
@@ -97,10 +98,10 @@ const GuardScreen = () => {
       backgroundColor: colors.accent,
     },
     buttonOptions: {
-      backgroundColor: colors.subtext, // Un color diferente para opciones
+      backgroundColor: colors.subtext,
     },
     buttonText: {
-      color: colors.card, // Texto claro sobre fondo de acento
+      color: colors.card,
     },
     recentAlertsContainer: {
       backgroundColor: colors.card,
@@ -130,7 +131,7 @@ const GuardScreen = () => {
       color: colors.card,
     },
     cancelButton: {
-      backgroundColor: '#6c757d', // Mantener un color neutro
+      backgroundColor: '#6c757d',
     },
   });
 
@@ -138,7 +139,7 @@ const GuardScreen = () => {
     <SafeAreaView style={dynamicStyles.safeArea}>
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         <View style={styles.header}>
-          <Text style={[styles.headerTitle, dynamicStyles.headerTitle]}>Guardia</Text>
+          <Text style={[styles.headerTitle, dynamicStyles.headerTitle]}>{t('home.guard_button')}</Text>
           <TouchableOpacity onPress={handleGoToReports}>
             <Text style={[styles.headerIcon, dynamicStyles.headerIcon]}>📊</Text>
           </TouchableOpacity>
@@ -162,31 +163,30 @@ const GuardScreen = () => {
 
         <View style={styles.actionButtons}>
           <TouchableOpacity style={[styles.button, dynamicStyles.button]} onPress={handleViewCamera}>
-            <Text style={[styles.buttonText, dynamicStyles.buttonText]}>Ver cámara</Text>
+            <Text style={[styles.buttonText, dynamicStyles.buttonText]}>{t('general.view_camera')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.button, dynamicStyles.buttonOptions]} onPress={handleOptions}>
-            <Text style={[styles.buttonText, dynamicStyles.buttonText]}>Opciones</Text>
+            <Text style={[styles.buttonText, dynamicStyles.buttonText]}>{t('general.options')}</Text>
           </TouchableOpacity>
         </View>
 
         <View style={[styles.recentAlertsContainer, dynamicStyles.recentAlertsContainer]}>
-          <Text style={[styles.recentAlertsTitle, dynamicStyles.recentAlertsTitle]}>Alertas recientes</Text>
+          <Text style={[styles.recentAlertsTitle, dynamicStyles.recentAlertsTitle]}>{t('general.recent_alerts')}</Text>
           <View style={styles.alertItem}>
             <View style={[styles.alertDot, styles.alertDotRed]} />
-            <Text style={[styles.alertText, dynamicStyles.alertText]}>Movimiento detectado</Text>
+            <Text style={[styles.alertText, dynamicStyles.alertText]}>{t('general.movement_detected')}</Text>
           </View>
           <View style={styles.alertItem}>
             <View style={[styles.alertDot, styles.alertDotYellow]} />
-            <Text style={[styles.alertText, dynamicStyles.alertText]}>Cámara desconectada</Text>
+            <Text style={[styles.alertText, dynamicStyles.alertText]}>{t('general.camera_disconnected')}</Text>
           </View>
           <View style={styles.alertItem}>
             <View style={[styles.alertDot, styles.alertDotGreen]} />
-            <Text style={[styles.alertText, dynamicStyles.alertText]}>Todo en orden</Text>
+            <Text style={[styles.alertText, dynamicStyles.alertText]}>{t('general.all_clear')}</Text>
           </View>
         </View>
       </ScrollView>
 
-      {/* Modales */}
       <Modal
         animationType="fade"
         transparent={true}
@@ -196,14 +196,14 @@ const GuardScreen = () => {
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, dynamicStyles.modalContent]}>
             <Text style={[styles.modalTitle, dynamicStyles.modalTitle]}>
-              {selectedCamera?.name} (vista previa)
+              {selectedCamera?.name} {t('general.preview')}
             </Text>
             <Text style={styles.modalCameraIcon}>📹</Text>
             <TouchableOpacity
               style={[styles.modalCloseButton, dynamicStyles.modalCloseButton]}
               onPress={() => setViewModalVisible(false)}
             >
-              <Text style={[styles.buttonText, dynamicStyles.buttonText]}>Cerrar</Text>
+              <Text style={[styles.buttonText, dynamicStyles.buttonText]}>{t('general.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -217,29 +217,28 @@ const GuardScreen = () => {
       >
         <View style={styles.modalOverlayOptions}>
           <View style={[styles.optionsModalContent, dynamicStyles.optionsModalContent]}>
-            <Text style={[styles.modalTitle, dynamicStyles.modalTitle]}>Opciones para {selectedCamera?.name}</Text>
-            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction('Girar cámara (derecha)')}>
-              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>Girar cámara (derecha)</Text>
+            <Text style={[styles.modalTitle, dynamicStyles.modalTitle]}>{t('general.options')} para {selectedCamera?.name}</Text>
+            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction(t('general.rotate_camera_right'))}>
+              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>{t('general.rotate_camera_right')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction('Girar cámara (izquierda)')}>
-              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>Girar cámara (izquierda)</Text>
+            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction(t('general.rotate_camera_left'))}>
+              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>{t('general.rotate_camera_left')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction('Enfocar')}>
-              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>Enfocar</Text>
+            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction(t('general.focus'))}>
+              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>{t('general.focus')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction('Monitorear automáticamente')}>
-              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>Monitorear automáticamente</Text>
+            <TouchableOpacity style={[styles.optionButton, dynamicStyles.optionButton]} onPress={() => handleOptionAction(t('general.monitor_automatically'))}>
+              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>{t('general.monitor_automatically')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.optionButton, dynamicStyles.cancelButton]}
               onPress={() => setOptionsModalVisible(false)}
             >
-              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>Cancelar</Text>
+              <Text style={[styles.optionButtonText, dynamicStyles.optionButtonText]}>{t('general.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
-
     </SafeAreaView>
   );
 };

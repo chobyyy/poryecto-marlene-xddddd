@@ -11,7 +11,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from './theme/ThemeContext'; // 1. Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 // --- Tipado para la pila de navegación ---
 type RootStackParamList = {
@@ -30,38 +31,34 @@ const LoginScreen = () => {
   const navigation = useNavigation<LoginScreenNavigationProp>();
   const [email, setEmail] = useState('prueba@segcdmx.com');
   const [password, setPassword] = useState('123456');
-
-  // 2. Usar el hook del tema para obtener los colores
   const { colors, isDarkMode } = useTheme();
-  // 3. Crear una función de estilos que depende de los colores del tema
-  // Esto permite que los estilos se recalculen si el tema cambia.
+  const { t } = useI18n();
   const styles = createStyles(colors);
 
   const handleLogin = () => {
     if (email === 'prueba@segcdmx.com' && password === '123456') {
       navigation.replace('MainTabs', { screen: 'Home' });
     } else {
-      Alert.alert('Error', 'Credenciales incorrectas');
+      Alert.alert(t('login.error_title'), t('login.error_message'));
     }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* La barra de estado se adapta al tema actual */}
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <View style={styles.container}>
         <View style={styles.iconContainer}>
           <Text style={styles.iconText}>📷</Text>
         </View>
 
-        <Text style={styles.title}>Sistema de Vigilancia</Text>
+        <Text style={styles.title}>{t('login.title')}</Text>
         <Text style={styles.subtitle}>SEGCDMX</Text>
 
         <View style={styles.card}>
           <TextInput
             style={styles.input}
-            placeholder="Usuario (correo)"
-            placeholderTextColor={colors.subtext} // Placeholder color from theme
+            placeholder={t('login.user')}
+            placeholderTextColor={colors.subtext}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -70,8 +67,8 @@ const LoginScreen = () => {
           <View style={styles.divider} />
           <TextInput
             style={styles.input}
-            placeholder="Contraseña"
-            placeholderTextColor={colors.subtext} // Placeholder color from theme
+            placeholder={t('login.password')}
+            placeholderTextColor={colors.subtext}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -79,12 +76,13 @@ const LoginScreen = () => {
         </View>
 
         <TouchableOpacity style={styles.button} onPress={handleLogin}>
-          <Text style={styles.buttonText}>Iniciar sesión</Text>
+          <Text style={styles.buttonText}>{t('login.button')}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 };
+
 
 // 4. Función que genera los estilos dinámicamente usando los colores del tema
 const createStyles = (colors: any) =>

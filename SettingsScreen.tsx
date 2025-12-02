@@ -11,7 +11,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from './theme/ThemeContext'; // 1. Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 // --- Tipado para la pila de navegación ---
 type RootStackParamList = {
@@ -28,11 +29,13 @@ type SettingsScreenNavigationProp = NativeStackNavigationProp<
 // --- Componente de la pantalla de Configuración ---
 const SettingsScreen = () => {
   const navigation = useNavigation<SettingsScreenNavigationProp>();
-  
-  // 2. Usar el contexto del tema en lugar del estado local
-  // Obtenemos el estado `isDarkMode` y la función `toggleTheme` del contexto global.
-  // Ya no necesitamos un `useState` local para esto.
   const { isDarkMode, toggleTheme, colors } = useTheme();
+  const { t, language, setLanguage } = useI18n();
+
+  const handleLanguageChange = () => {
+    const newLanguage = language === 'es' ? 'en' : 'es';
+    setLanguage(newLanguage);
+  };
 
   const handleGoBackToHome = () => {
     navigation.navigate('MainTabs', { screen: 'Home' });
@@ -46,7 +49,10 @@ const SettingsScreen = () => {
   };
 
   const handleOptionPress = (optionName: string) => {
-    Alert.alert('Funcionalidad Pendiente', `La opción "${optionName}" está en construcción.`);
+    Alert.alert(
+      t('general.pending_functionality'),
+      t('general.in_construction', { optionName: optionName })
+    );
   };
 
   // Creamos los estilos dinámicamente para poder usar los colores del tema.
@@ -94,32 +100,31 @@ const SettingsScreen = () => {
             <Pressable onPress={handleGoBackToHome} style={styles.backButton}>
               <Text style={[styles.backIcon, dynamicStyles.backIcon]}>←</Text>
             </Pressable>
-            <Text style={[styles.headerTitle, dynamicStyles.headerTitle]}>Configuración</Text>
+            <Text style={[styles.headerTitle, dynamicStyles.headerTitle]}>{t('settings.title')}</Text>
             <View style={{ width: 24 }} />
           </View>
 
           <View style={styles.optionsList}>
-            <TouchableOpacity style={[styles.optionRow, dynamicStyles.optionRow]} onPress={() => handleOptionPress('Idioma')}>
+            <TouchableOpacity style={[styles.optionRow, dynamicStyles.optionRow]} onPress={handleLanguageChange}>
               <Text style={styles.optionIcon}>🌐</Text>
-              <Text style={[styles.optionText, dynamicStyles.optionText]}>Idioma</Text>
+              <Text style={[styles.optionText, dynamicStyles.optionText]}>{t('settings.language')}</Text>
               <View style={styles.optionRightContent}>
-                <Text style={[styles.optionValueText, dynamicStyles.optionValueText]}>Español</Text>
+                <Text style={[styles.optionValueText, dynamicStyles.optionValueText]}>
+                  {language === 'es' ? t('settings.language_es') : t('settings.language_en')}
+                </Text>
                 <Text style={[styles.optionArrow, dynamicStyles.optionArrow]}>›</Text>
               </View>
             </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.optionRow, dynamicStyles.optionRow]} onPress={() => handleOptionPress('Notificaciones')}>
+            <TouchableOpacity style={[styles.optionRow, dynamicStyles.optionRow]} onPress={() => handleOptionPress(t('settings.notifications'))}>
               <Text style={styles.optionIcon}>🔔</Text>
-              <Text style={[styles.optionText, dynamicStyles.optionText]}>Notificaciones</Text>
+              <Text style={[styles.optionText, dynamicStyles.optionText]}>{t('settings.notifications')}</Text>
               <Text style={[styles.optionArrow, dynamicStyles.optionArrow]}>›</Text>
             </TouchableOpacity>
 
             <View style={[styles.optionRow, dynamicStyles.optionRow]}>
               <Text style={styles.optionIcon}>🌙</Text>
-              <Text style={[styles.optionText, dynamicStyles.optionText]}>Modo Oscuro</Text>
-              {/* 3. Conectar el Switch al contexto global */}
-              {/* El valor del switch ahora es `isDarkMode` del contexto. */}
-              {/* Al cambiar, llama a `toggleTheme()` que actualiza el estado global y lo persiste. */}
+              <Text style={[styles.optionText, dynamicStyles.optionText]}>{t('settings.dark_mode')}</Text>
               <Switch
                 trackColor={{ false: '#767577', true: '#81b0ff' }}
                 thumbColor={isDarkMode ? colors.accent : '#f4f3f4'}
@@ -132,13 +137,14 @@ const SettingsScreen = () => {
 
           <TouchableOpacity style={[styles.logoutButton, dynamicStyles.logoutButton]} onPress={handleLogout}>
             <Text style={styles.logoutButtonIcon}>🚪</Text>
-            <Text style={[styles.logoutButtonText, dynamicStyles.logoutButtonText]}>Cerrar Sesión</Text>
+            <Text style={[styles.logoutButtonText, dynamicStyles.logoutButtonText]}>{t('settings.logout')}</Text>
           </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
   );
 };
+
 
 // Estilos base que no dependen del tema
 const styles = StyleSheet.create({

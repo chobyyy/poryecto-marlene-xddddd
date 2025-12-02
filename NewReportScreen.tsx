@@ -14,7 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
-import { useTheme } from './theme/ThemeContext'; // 1. Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 // --- Tipado de navegación ---
 type RootStackParamList = {
@@ -26,22 +27,21 @@ type NewReportScreenNavigationProp = NativeStackNavigationProp<
   'MainTabs'
 >;
 
-const incidentTypes = [
-  'Intrusión detectada',
-  'Actividad sospechosa',
-  'Fallo de equipo (cámara, sensor, etc.)',
-  'Emergencia médica',
-  'Incendio',
-  'Vandalismo',
-  'Accidente',
-];
-
 const NewReportScreen = () => {
   const navigation = useNavigation<NewReportScreenNavigationProp>();
-  // 2. Usar el hook del tema para obtener los colores
   const { colors } = useTheme();
-  // 3. Crear los estilos dinámicos que dependen de los colores del tema
+  const { t } = useI18n();
   const styles = createStyles(colors);
+
+  const incidentTypes = [
+    'Intrusión detectada',
+    'Actividad sospechosa',
+    'Fallo de equipo (cámara, sensor, etc.)',
+    'Emergencia médica',
+    'Incendio',
+    'Vandalismo',
+    'Accidente',
+  ];
 
   const [incidentType, setIncidentType] = useState<string | null>(null);
   const [isIncidentModalVisible, setIncidentModalVisible] = useState(false);
@@ -53,16 +53,16 @@ const NewReportScreen = () => {
   };
 
   const handlePickEvidence = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
       Alert.alert(
-        'Permiso requerido',
-        'Necesitamos permiso para acceder a tu galería.'
+        t('new_report.permission_required'),
+        t('new_report.permission_message')
       );
       return;
     }
 
-    const pickerResult = await ImagePicker.launchImageLibraryAsync({
+    const pickerResult = await ImagePicker.launchCameraAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.All,
       quality: 1,
     });
@@ -73,8 +73,12 @@ const NewReportScreen = () => {
   };
 
   const handleSubmitReport = () => {
-    Alert.alert('Reporte Enviado (Simulado)', 'Funcionalidad pendiente.');
+    Alert.alert(t('new_report.sent_simulation'), 'Funcionalidad pendiente.');
   };
+
+  const evidenceSelectedText = evidence
+    ? `${t('new_report.file_selected')} ${evidence.split('/').pop()}`
+    : '';
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -84,26 +88,26 @@ const NewReportScreen = () => {
             <Pressable onPress={handleGoBackToHome} style={styles.backButton}>
               <Text style={styles.backIcon}>←</Text>
             </Pressable>
-            <Text style={styles.headerTitle}>Nuevo Reporte</Text>
+            <Text style={styles.headerTitle}>{t('new_report.title')}</Text>
             <View style={{ width: 24 }} />
           </View>
 
           <View style={styles.formPanel}>
-            <Text style={styles.label}>Tipo de Incidente</Text>
+            <Text style={styles.label}>{t('new_report.incident_type')}</Text>
             <TouchableOpacity
               style={styles.dropdownButton}
               onPress={() => setIncidentModalVisible(true)}
             >
               <Text style={styles.dropdownButtonText}>
-                {incidentType || 'Seleccionar tipo de incidente'}
+                {incidentType || t('new_report.select_incident_type')}
               </Text>
               <Text style={styles.dropdownIcon}>▼</Text>
             </TouchableOpacity>
 
-            <Text style={styles.label}>Descripción Detallada</Text>
+            <Text style={styles.label}>{t('new_report.detailed_description')}</Text>
             <TextInput
               style={styles.textArea}
-              placeholder="Añada todos los detalles relevantes..."
+              placeholder={t('new_report.add_details')}
               placeholderTextColor={colors.subtext}
               multiline={true}
               numberOfLines={4}
@@ -111,20 +115,18 @@ const NewReportScreen = () => {
               onChangeText={setDescription}
             />
 
-            <Text style={styles.label}>Evidencia (Fotos/Videos)</Text>
+            <Text style={styles.label}>{t('new_report.evidence')}</Text>
             <Pressable style={styles.evidenceBox} onPress={handlePickEvidence}>
               <Text style={styles.evidenceIcon}>📸</Text>
-              <Text style={styles.evidenceText}>Adjuntar Foto/Video</Text>
-              <Text style={styles.evidenceHelperText}>
-                Toca para añadir desde la cámara o la galería.
-              </Text>
+              <Text style={styles.evidenceText}>{t('new_report.take_evidence_button')}</Text>
+              <Text style={styles.evidenceHelperText}>{t('new_report.evidence_helper_camera')}</Text>
               {evidence && (
-                <Text style={styles.evidenceSelectedText}>Archivo seleccionado: {evidence.split('/').pop()}</Text>
+                <Text style={styles.evidenceSelectedText}>{evidenceSelectedText}</Text>
               )}
             </Pressable>
             
             <TouchableOpacity style={styles.sendReportButton} onPress={handleSubmitReport}>
-              <Text style={styles.sendReportButtonText}>Enviar Reporte</Text>
+              <Text style={styles.sendReportButtonText}>{t('new_report.send_button')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -155,7 +157,7 @@ const NewReportScreen = () => {
               style={[styles.incidentOption, styles.incidentCancelOption]}
               onPress={() => setIncidentModalVisible(false)}
             >
-              <Text style={styles.incidentOptionText}>Cancelar</Text>
+              <Text style={styles.incidentOptionText}>{t('general.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </Pressable>

@@ -36,9 +36,12 @@ export type TabParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
+import { useI18n } from './theme/I18nContext';
+
 // --- Componente MainTabs: el Bottom Tab Navigator ---
 const MainTabs = () => {
   const { colors, isDarkMode } = useTheme(); // Usamos el hook del tema
+  const { t } = useI18n();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -57,19 +60,19 @@ const MainTabs = () => {
       }}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{
-          title: 'Inicio',
+          title: t('home.guard_button'),
           tabBarIcon: ({ color, size }) => (<Text style={{ color, fontSize: size }}>🏠</Text>),
         }} />
       <Tab.Screen name="GuardCameras" component={GuardScreen} options={{
-          title: 'Cámaras',
+          title: t('general.view_camera'),
           tabBarIcon: ({ color, size }) => (<Text style={{ color, fontSize: size }}>📹</Text>),
         }} />
       <Tab.Screen name="AlertsDashboard" component={AlertsScreen} options={{
-          title: 'Alertas',
+          title: t('alerts.dashboard_title'),
           tabBarIcon: ({ color, size }) => (<Text style={{ color, fontSize: size }}>🚨</Text>),
         }} />
       <Tab.Screen name="Reports" component={ReportsScreen} options={{
-          title: 'Reportes',
+          title: t('reports.management_title'),
           tabBarIcon: ({ color, size }) => (<Text style={{ color, fontSize: size }}>📊</Text>),
         }} />
     </Tab.Navigator>
@@ -114,13 +117,17 @@ const AppNavigator = () => {
 };
 
 
+import { I18nProvider } from './theme/I18nContext';
+
 // --- Componente principal de la aplicación con el Stack Navigator ---
 const App = () => {
   return (
     <SafeAreaProvider>
       {/* Envolvemos toda la navegación con el ThemeProvider */}
       <ThemeProvider>
-        <AppNavigator />
+        <I18nProvider>
+          <AppNavigator />
+        </I18nProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

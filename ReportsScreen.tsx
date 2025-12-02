@@ -10,7 +10,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from './theme/ThemeContext'; // 1. Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 // --- Tipado para la pila de navegación ---
 type RootStackParamList = {
@@ -32,49 +33,53 @@ interface ReportData {
   summary: string;
 }
 
-// --- Datos de ejemplo para los reportes ---
-const dummyReports: ReportData[] = [
-    {
-    id: 1,
-    type: 'Intrusión detectada',
-    date: '2025-11-24 10:30',
-    status: 'Resuelto',
-    summary: 'Acceso no autorizado en Almacén B, se notificó a seguridad.',
-  },
-  {
-    id: 2,
-    type: 'Fallo de equipo',
-    date: '2025-11-23 15:12',
-    status: 'En Revisión',
-    summary: 'La cámara CAM-04 del pasillo norte ha perdido la conexión.',
-  },
-  {
-    id: 3,
-    type: 'Actividad sospechosa',
-    date: '2025-11-23 08:45',
-    status: 'Enviado',
-    summary: 'Vehículo desconocido sin placas fue visto rondando el perímetro norte.',
-  },
-  {
-    id: 4,
-    type: 'Vandalismo',
-    date: '2025-11-22 23:50',
-    status: 'Resuelto',
-    summary: 'Graffiti encontrado en la pared exterior del Edificio C.',
-  },
-];
-
 const ReportsScreen = () => {
   const navigation = useNavigation<ReportsScreenNavigationProp>();
-  // 2. Usar el hook del tema para obtener los colores
   const { colors } = useTheme();
-  // 3. Crear los estilos dinámicos que dependen de los colores del tema
+  const { t } = useI18n();
   const styles = createStyles(colors);
 
+  const dummyReports: ReportData[] = [
+    {
+      id: 1,
+      type: 'Intrusión detectada',
+      date: '2025-11-24 10:30',
+      status: 'Resuelto',
+      summary: 'Acceso no autorizado en Almacén B, se notificó a seguridad.',
+    },
+    {
+      id: 2,
+      type: 'Fallo de equipo',
+      date: '2025-11-23 15:12',
+      status: 'En Revisión',
+      summary: 'La cámara CAM-04 del pasillo norte ha perdido la conexión.',
+    },
+    {
+      id: 3,
+      type: 'Actividad sospechosa',
+      date: '2025-11-23 08:45',
+      status: 'Enviado',
+      summary: 'Vehículo desconocido sin placas fue visto rondando el perímetro norte.',
+    },
+    {
+      id: 4,
+      type: 'Vandalismo',
+      date: '2025-11-22 23:50',
+      status: 'Resuelto',
+      summary: 'Graffiti encontrado en la pared exterior del Edificio C.',
+    },
+  ];
+
   const statusColors: Record<ReportData['status'], string> = {
-    Enviado: colors.accent, // Azul del tema
-    'En Revisión': '#F59E0B', // Ambar
-    Resuelto: '#10B981', // Verde
+    Enviado: colors.accent,
+    'En Revisión': '#F59E0B',
+    Resuelto: '#10B981',
+  };
+
+  const statusTranslations = {
+    Enviado: t('reports.status_sent'),
+    'En Revisión': t('reports.status_in_review'),
+    Resuelto: t('reports.status_resolved'),
   };
 
   const renderReportItem = ({ item }: { item: ReportData }) => (
@@ -90,7 +95,7 @@ const ReportsScreen = () => {
       <View style={styles.statusContainer}>
         <View style={[styles.statusDot, { backgroundColor: statusColors[item.status] }]} />
         <Text style={[styles.statusText, { color: statusColors[item.status] }]}>
-          {item.status}
+          {statusTranslations[item.status]}
         </Text>
       </View>
     </Pressable>
@@ -99,7 +104,7 @@ const ReportsScreen = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        <Text style={styles.mainTitle}>Gestión de Reportes</Text>
+        <Text style={styles.mainTitle}>{t('reports.management_title')}</Text>
         <View style={styles.panel}>
           <FlatList
             data={dummyReports}
@@ -118,6 +123,7 @@ const ReportsScreen = () => {
     </SafeAreaView>
   );
 };
+
 
 // 4. Función que genera los estilos dinámicamente.
 // Ahora la pantalla y sus componentes se adaptan al tema claro/oscuro.

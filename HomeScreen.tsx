@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from './theme/ThemeContext'; // 1. Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 // Tipos para la navegación (RootStackParamList para navegar a Profile/Settings)
 type RootStackParamList = {
@@ -19,9 +20,8 @@ type HomeScreenNavigationProp = NativeStackNavigationProp<
 
 const HomeScreen = () => {
   const navigation = useNavigation<HomeScreenNavigationProp>();
-  // 2. Usar el hook del tema para obtener los colores
   const { colors } = useTheme();
-  // 3. Crear los estilos dinámicos que dependen de los colores del tema
+  const { t } = useI18n();
   const styles = createStyles(colors);
 
   const handleGoBackToLogin = () => {
@@ -36,7 +36,7 @@ const HomeScreen = () => {
             <Pressable onPress={handleGoBackToLogin} style={styles.backButton}>
               <Text style={styles.backIcon}>←</Text>
             </Pressable>
-            <Text style={styles.headerTitle}>Guardia</Text>
+            <Text style={styles.headerTitle}>{t('home.guard_button')}</Text>
             <View style={{ width: 24 }} />
           </View>
 
@@ -45,7 +45,7 @@ const HomeScreen = () => {
             onPress={() => navigation.navigate('ProfileScreen')}
           >
             <Text style={styles.buttonIcon}>👤</Text>
-            <Text style={styles.buttonText}>Perfil</Text>
+            <Text style={styles.buttonText}>{t('home.profile_button')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -53,7 +53,7 @@ const HomeScreen = () => {
             onPress={() => navigation.navigate('SettingsScreen')}
           >
             <Text style={styles.buttonIcon}>⚙️</Text>
-            <Text style={styles.buttonText}>Configuración</Text>
+            <Text style={styles.buttonText}>{t('home.settings_button')}</Text>
           </TouchableOpacity>
         </View>
       </View>

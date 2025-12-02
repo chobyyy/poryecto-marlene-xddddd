@@ -8,7 +8,8 @@ import {
   Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from './theme/ThemeContext'; // 1. Importar el hook del tema
+import { useTheme } from './theme/ThemeContext';
+import { useI18n } from './theme/I18nContext';
 
 // --- Tipos de datos para las alertas ---
 type AlertType = 'error' | 'warning' | 'success';
@@ -21,57 +22,55 @@ interface AlertData {
   isReviewed: boolean;
 }
 
-// --- Datos iniciales de ejemplo para las alertas ---
-const initialAlerts: AlertData[] = [
-  // ... (los datos no cambian)
-    {
-    id: 1,
-    type: 'error',
-    title: 'Movimiento detectado',
-    description: 'Actividad inusual en el Almacén B, cerca del acceso principal.',
-    isReviewed: false,
-  },
-  {
-    id: 2,
-    type: 'warning',
-    title: 'Cámara desconectada',
-    description: 'La cámara CAM-04 del pasillo norte ha perdido la conexión. Revise la alimentación.',
-    isReviewed: false,
-  },
-  {
-    id: 3,
-    type: 'success',
-    title: 'Todo en orden',
-    description: 'Última revisión del sistema completada sin incidencias a las 04:00 AM.',
-    isReviewed: true,
-  },
-  {
-    id: 4,
-    type: 'error',
-    title: 'Intento de acceso no autorizado',
-    description: 'Se ha denegado el acceso en la puerta principal. Verifique el registro.',
-    isReviewed: false,
-  },
-  {
-    id: 5,
-    type: 'warning',
-    title: 'Batería baja en sensor',
-    description: 'El sensor de la ventana oeste reporta un nivel de batería inferior al 10%.',
-    isReviewed: true,
-  },
-];
-
 const AlertsScreen = () => {
+  const { t } = useI18n();
+
+  const initialAlerts: AlertData[] = [
+    {
+      id: 1,
+      type: 'error',
+      title: t('general.movement_detected'),
+      description: 'Actividad inusual en el Almacén B, cerca del acceso principal.',
+      isReviewed: false,
+    },
+    {
+      id: 2,
+      type: 'warning',
+      title: t('general.camera_disconnected'),
+      description: 'La cámara CAM-04 del pasillo norte ha perdido la conexión. Revise la alimentación.',
+      isReviewed: false,
+    },
+    {
+      id: 3,
+      type: 'success',
+      title: t('general.all_clear'),
+      description: 'Última revisión del sistema completada sin incidencias a las 04:00 AM.',
+      isReviewed: true,
+    },
+    {
+      id: 4,
+      type: 'error',
+      title: t('alerts.unauthorized_access'),
+      description: 'Se ha denegado el acceso en la puerta principal. Verifique el registro.',
+      isReviewed: false,
+    },
+    {
+      id: 5,
+      type: 'warning',
+      title: t('alerts.low_battery'),
+      description: 'El sensor de la ventana oeste reporta un nivel de batería inferior al 10%.',
+      isReviewed: true,
+    },
+  ];
+
   const [alerts, setAlerts] = useState<AlertData[]>(initialAlerts);
-  // 2. Usar el hook del tema para obtener los colores
   const { colors } = useTheme();
-  // 3. Crear los estilos dinámicos que dependen de los colores del tema
   const styles = createStyles(colors);
 
   const alertTypeColors: Record<AlertType, string> = {
-    error: colors.danger, // Rojo del tema
-    warning: '#FACC15', // Amarillo (podría añadirse al tema si se usa más)
-    success: '#22C55E', // Verde (ídem)
+    error: colors.danger,
+    warning: '#FACC15',
+    success: '#22C55E',
   };
 
   const handleToggleReview = (id: number) => {
@@ -89,7 +88,7 @@ const AlertsScreen = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        <Text style={styles.mainTitle}>Dashboard de Alertas</Text>
+        <Text style={styles.mainTitle}>{t('alerts.dashboard_title')}</Text>
 
         <View style={styles.panel}>
           <ScrollView contentContainerStyle={styles.scrollViewContent}>
@@ -128,13 +127,14 @@ const AlertsScreen = () => {
             style={styles.markAllButton}
             onPress={handleMarkAllAsReviewed}
           >
-            <Text style={styles.markAllButtonText}>Marcar todo como revisado</Text>
+            <Text style={styles.markAllButtonText}>{t('alerts.mark_all_reviewed')}</Text>
           </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
   );
 };
+
 
 // 4. Función que genera los estilos dinámicamente.
 // Los estilos ahora usan `colors` para adaptarse al tema.
